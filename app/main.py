@@ -2,6 +2,7 @@
 import argparse
 import json
 import os
+import sys
 import re
 import shlex
 import subprocess
@@ -319,7 +320,20 @@ def main():
     args = parser.parse_args()
 
     if not API_KEY:
-        raise RuntimeError("OPENROUTER_API_KEY is not set")
+        # Exit cleanly rather than raising: a traceback reads as a crash,
+        # when the only thing missing is configuration.
+        print(
+            "OPENROUTER_API_KEY is not set.",
+            "",
+            "Get a key at https://openrouter.ai/keys, then set it:",
+            '    Windows      setx OPENROUTER_API_KEY "your-key"',
+            '    macOS/Linux  export OPENROUTER_API_KEY="your-key"',
+            "",
+            f"Optional: OPENROUTER_MODEL (currently {MODEL}).",
+            sep=chr(10),
+            file=sys.stderr,
+        )
+        raise SystemExit(1)
 
     client = OpenAI(
         api_key=API_KEY,
